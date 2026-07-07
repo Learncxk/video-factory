@@ -8,6 +8,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 
 from backend.database import init_db
 from backend.routers import projects, topics, scripts, storyboard, export
@@ -18,10 +19,13 @@ app = FastAPI(
     version="1.0.0",
 )
 
-# CORS — allow frontend dev server
+# CORS — allow frontend dev server and deployed backend
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
+    allow_origins=[
+        "http://localhost:5173",
+        "http://127.0.0.1:5173",
+    ],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -34,7 +38,7 @@ def on_startup():
     init_db()
 
 
-# Register routers
+# Register API routers
 app.include_router(projects.router)
 app.include_router(topics.router)
 app.include_router(scripts.router)
@@ -46,3 +50,9 @@ app.include_router(export.router)
 def health_check():
     """Health check endpoint."""
     return {"status": "ok", "app": "Original Video Factory"}
+
+
+# Serve built frontend in production
+frontend_dist = Path(__file__).resolve().parent.parent / "frontend" / "dist"
+if frontend_dist.exists():
+    app.mount("/", StaticFiles(directory=str(frontend_dist), html=True), name="frontend")
