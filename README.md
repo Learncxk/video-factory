@@ -35,6 +35,34 @@ npm run dev
 
 打开浏览器访问 `http://localhost:5173`。
 
+## 在线部署
+
+项目已配置好一键部署到 [Render](https://render.com)（免费额度足够运行）。
+
+### 部署步骤
+
+1. 登录 [Render Dashboard](https://dashboard.render.com)
+2. 点击 **New +** → **Blueprint**
+3. 连接 GitHub 仓库 `Learncxk/video-factory`
+4. Render 会自动读取 `render.yaml` 并部署
+5. 等待 3-5 分钟构建完成
+6. 访问 Render 分配的 `https://video-factory.onrender.com`
+
+> **注意**：Render 免费服务 15 分钟无请求会休眠。再次访问时会自动唤醒（需等待 10-20 秒）。
+> 
+> 第一次部署时 Docker 需要下载基础镜像，构建时间约 5-8 分钟。
+>
+> 如需使用真实 LLM（非 mock），在 Render Dashboard 中设置环境变量：
+> - `LLM_PROVIDER=deepseek` + `DEEPSEEK_API_KEY=xxx`
+> - 或 `LLM_PROVIDER=openai_compatible` + `OPENAI_COMPATIBLE_BASE_URL=...`
+
+### 技术要点
+
+- **Dockerfile** 使用多阶段构建：先构建前端（Node），再打包后端（Python）
+- 生产环境中 FastAPI 直接托管前端静态文件，无需单独部署前端
+- API 使用相对路径，前后端同域无 CORS 问题
+- 数据存储在 SQLite 文件，Render 重启后数据会丢失（适合测试/演示）
+
 ## 项目结构
 
 ```
